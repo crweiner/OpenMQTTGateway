@@ -4,8 +4,19 @@ Subscribe to all the messages with mosquitto or open your MQTT client software:
 `    sudo mosquitto_sub -t +/# -v`
 
 ### ADC
-The value is between 0 and 1024 and is transmitted via MQTT when it changes.
-`home/OpenMQTTGateway/ADCtoMQTT {"value":543}`
+The raw reading (0-1023 on ESP8266, 0-4095 on ESP32) is transmitted via MQTT when it changes by more than `ThresholdReadingADC`, or every `MinTimeInSecBetweenPublishingADC` seconds if set (see config_ADC.h).
+`home/OpenMQTTGateway/ADCtoMQTT {"adc":543}`
+
+When `ADC_DIVIDER` is defined, the voltage before the divider is added in volts, shown in the WebUI and on the display, and discovered by Home Assistant as a voltage sensor named by `ADC_VOLT_NAME`. On ESP32 it uses the chip's factory ADC calibration.
+`home/OpenMQTTGateway/ADCtoMQTT {"adc":2350,"adc_reads":8,"volt":3.92}`
+
+#### LILYGO LoRa32 V2.1 battery voltage
+The `lilygo-rtl_433`, `lilygo-rtl_433-fsk`, `lilygo-ble` and `ttgo-lora32-v21` environments report the LiPo battery voltage, read through the board's 100K/100K divider on GPIO35. It is measured every minute and published on change or at least every 5 minutes, as "ADC: Battery voltage" in Home Assistant.
+
+* It is the battery voltage, not a charge percentage. A single-cell LiPo is roughly 4.2 V full and 3.3 V empty whatever its capacity, so the battery size does not need to be configured.
+* While USB is connected the charger holds the reading near 4.1-4.2 V; it only falls once the board runs from the battery.
+* Without a battery connected the reading follows the charger output and is not meaningful.
+* GPIO35 is wired to the divider on the board. To use it for something else, remove the ADC flags from your environment or build with `-UZsensorADC`.
 
 ### DHT
 You will receive every TimeBetweenReadingDHT (set into config_DHT.h) the DHT measurement (30s per default).

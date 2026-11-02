@@ -41,6 +41,10 @@
 #    include "config_SSD1306.h"
 #  endif
 
+#  if defined(ZsensorADC)
+#    include "config_ADC.h"
+#  endif
+
 extern String stateRFMeasures();
 
 uint32_t requestToken = 0;
@@ -2542,6 +2546,45 @@ void webUIPubPrint(const char* topicori, JsonObject& data) {
             free(message);
           } else {
             // THEENGS_LOG_NOTICE(F("[ WebUI ] Queued %s" CR), message->title);
+          }
+          break;
+        }
+#  endif
+#  ifdef ZsensorADC
+        case webUIHash("ADCtoMQTT"): {
+          // {"adc":2350,"adc_reads":8,"volt":3.92}
+
+          // Line 1
+
+#    if defined(ADC_DIVIDER)
+          strlcpy(message->line1, ADC_VOLT_NAME, WEBUI_TEXT_WIDTH);
+#    else
+          strlcpy(message->line1, "ADC", WEBUI_TEXT_WIDTH);
+#    endif
+
+          // Line 2
+
+          String line2 = "";
+          if (data.containsKey("volt")) {
+            float voltage = data["volt"];
+            line2 = "volt: " + doubleToString(voltage, 3, 2) + " V";
+          }
+          line2.toCharArray(message->line2, WEBUI_TEXT_WIDTH);
+
+          // Line 3
+
+          String line3 = "";
+          if (data.containsKey("adc")) {
+            int adc = data["adc"];
+            line3 = "adc: " + String(adc);
+          }
+          line3.toCharArray(message->line3, WEBUI_TEXT_WIDTH);
+
+          // Queue completed message
+
+          if (xQueueSend(webUIQueue, (void*)&message, 0) != pdTRUE) {
+            THEENGS_LOG_WARNING(F("[ WebUI ] webUIQueue full, discarding signal %s" CR), message->title);
+            free(message);
           }
           break;
         }

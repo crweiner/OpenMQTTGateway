@@ -49,6 +49,10 @@ extern void MeasureADC();
 #  define MinTimeInSecBetweenPublishingADC 0 // pub at least at defined interval - useful to publish values in case they do not change so much ; 0 = disabled
 #endif
 
+#ifndef ADC_VOLT_NAME
+#  define ADC_VOLT_NAME "ADC: Voltage" // Home Assistant name of the voltage sensor, published when ADC_DIVIDER is defined
+#endif
+
 /*-------------------PIN DEFINITIONS----------------------*/
 #if defined(ESP8266) || !defined(ADC_GPIO)
 #  define ADC_GPIO A0 //on nodeMCU this is D3 pin
