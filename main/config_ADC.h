@@ -29,6 +29,7 @@
 extern void setupADC();
 extern void ADCtoX();
 extern void MeasureADC();
+extern String stateADCMeasures();
 /*----------------------------USER PARAMETERS-----------------------------*/
 /*-------------DEFINE YOUR MQTT PARAMETERS BELOW----------------*/
 #define ADCTOPIC "/ADCtoMQTT"
@@ -47,6 +48,10 @@ extern void MeasureADC();
 
 #ifndef MinTimeInSecBetweenPublishingADC
 #  define MinTimeInSecBetweenPublishingADC 0 // pub at least at defined interval - useful to publish values in case they do not change so much ; 0 = disabled
+#endif
+
+#ifndef ADC_VOLT_NAME
+#  define ADC_VOLT_NAME "ADC: Voltage" // Home Assistant name of the voltage sensor, published when ADC_DIVIDER is defined
 #endif
 
 /*-------------------PIN DEFINITIONS----------------------*/
