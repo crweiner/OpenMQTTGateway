@@ -517,6 +517,11 @@ void createDiscovery(const char* sensor_type,
       }
     }
   }
+  // Home Assistant defaults voltage sensors to no decimals, showing 4.11 V as "4 V"
+  if (strcmp(sensor_type, HASS_TYPE_SENSOR) == 0 && sensor.containsKey("dev_cla") && sensor.containsKey("unit_of_meas") &&
+      strcmp(device_class, HASS_CLASS_VOLTAGE) == 0 && strcmp(unit_of_meas, HASS_UNIT_VOLT) == 0) {
+    sensor["sug_dsp_prc"] = 2; //suggested_display_precision
+  }
   sensor["name"] = s_name; //name
   sensor["uniq_id"] = unique_id; //unique_id
   if (retainCmd)
