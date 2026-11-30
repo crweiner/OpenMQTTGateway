@@ -4,8 +4,13 @@ Subscribe to all the messages with mosquitto or open your MQTT client software:
 `    sudo mosquitto_sub -t +/# -v`
 
 ### ADC
-The value is between 0 and 1024 and is transmitted via MQTT when it changes.
-`home/OpenMQTTGateway/ADCtoMQTT {"value":543}`
+The raw value (0-1023 on ESP8266, 0-4095 on ESP32) is transmitted via MQTT when it changes by at least `ThresholdReadingADC`.
+`home/OpenMQTTGateway/ADCtoMQTT {"adc":543}`
+
+If `ADC_DIVIDER` is defined, the voltage at the input of the divider is added. If `ADC_VOLT_NAME` is also defined, Home Assistant discovers it as a voltage sensor with this name.
+`home/OpenMQTTGateway/ADCtoMQTT {"adc":2329,"adc_reads":8,"volt":4.15}`
+
+The LILYGO LoRa32 V2.1 environments (`lilygo-rtl_433`, `lilygo-rtl_433-fsk`, `lilygo-ble` and `ttgo-lora32-v21`) use it to report the battery voltage. It is read every minute and published about every 5 minutes, or sooner if it changes. The value is not meaningful without a battery connected.
 
 ### DHT
 You will receive every TimeBetweenReadingDHT (set into config_DHT.h) the DHT measurement (30s per default).
