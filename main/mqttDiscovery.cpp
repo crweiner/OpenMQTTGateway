@@ -517,6 +517,10 @@ void createDiscovery(const char* sensor_type,
       }
     }
   }
+  // Home Assistant rounds voltages to whole volts by default
+  if (strcmp(sensor_type, HASS_TYPE_SENSOR) == 0 && sensor["dev_cla"] == HASS_CLASS_VOLTAGE && sensor["unit_of_meas"] == HASS_UNIT_VOLT) {
+    sensor["sug_dsp_prc"] = 2; //suggested_display_precision
+  }
   sensor["name"] = s_name; //name
   sensor["uniq_id"] = unique_id; //unique_id
   if (retainCmd)
